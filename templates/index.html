@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>書類生成AI</title>
+    <style>
+        body {
+            font-family: "Meiryo", sans-serif;
+            background-color: #f7f8fa;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: #ffffff;
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-size: 28px;
+        }
+
+        h2 {
+            margin-top: 36px;
+            margin-bottom: 16px;
+            font-size: 22px;
+            border-left: 6px solid #4a90e2;
+            padding-left: 12px;
+        }
+
+        h3 {
+            margin-top: 24px;
+            margin-bottom: 12px;
+            font-size: 18px;
+            color: #444;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 14px;
+            border: 1px solid #cfd6dd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            background-color: #fff;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .detail-box {
+            border: 1px solid #e1e5ea;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 18px;
+            background-color: #fafbfc;
+        }
+
+        .submit-wrap {
+            margin-top: 28px;
+            text-align: center;
+        }
+
+        button {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 20px;
+                padding: 20px;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>書類作成フォーム</h1>
+
+        <form action="/generate" method="post">
+            <h2>基本情報</h2>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="company">会社名（宛名）</label>
+                    <input type="text" id="company" name="company" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="person">担当者名</label>
+                    <input type="text" id="person" name="person">
+                </div>
+
+                <div class="form-group">
+                    <label for="title">件名</label>
+                    <input type="text" id="title" name="title" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="output_name">保存ファイル名</label>
+                    <input type="text" id="output_name" name="output_name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="doc_type">書類の種類</label>
+                    <select id="doc_type" name="doc_type" required>
+                        <option value="estimate">見積書</option>
+                        <option value="invoice">請求書</option>
+                        <option value="contract">契約書</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="filetype">作成するファイル</label>
+                    <select id="filetype" name="filetype" required>
+                        <option value="excel">Excel</option>
+                        <option value="word">Word</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="estimate_no">見積書番号</label>
+                    <input type="text" id="estimate_no" name="estimate_no" placeholder="未入力なら自動採番">
+                </div>
+
+                <div class="form-group">
+                    <label for="remarks">備考</label>
+                    <textarea id="remarks" name="remarks"></textarea>
+                </div>
+            </div>
+
+            <h2>上部条件ブロック</h2>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="engineer_unit_price">技術者単価</label>
+                    <input type="text" id="engineer_unit_price" name="engineer_unit_price" placeholder="例：800,000 円 / 月">
+                </div>
+
+                <div class="form-group">
+                    <label for="settlement_range">精算幅</label>
+                    <input type="text" id="settlement_range" name="settlement_range" placeholder="例：140h〜180h">
+                </div>
+
+                <div class="form-group">
+                    <label for="work_period">作業期間</label>
+                    <input type="text" id="work_period" name="work_period" placeholder="例：2026/04/01〜2026/06/30">
+                </div>
+
+                <div class="form-group">
+                    <label for="work_place">作業場所</label>
+                    <input type="text" id="work_place" name="work_place" placeholder="例：東京都内 / リモート併用">
+                </div>
+
+                <div class="form-group">
+                    <label for="payment_terms">御支払い条件</label>
+                    <input type="text" id="payment_terms" name="payment_terms" value="月末締め翌月末払い">
+                </div>
+            </div>
+
+            <h2>見積書の明細（5行まで）</h2>
+
+            <div class="detail-box">
+                <h3>明細1</h3>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>項目1</label>
+                        <input type="text" name="item1">
+                    </div>
+                    <div class="form-group">
+                        <label>数量1</label>
+                        <input type="number" name="qty1" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>単価1</label>
+                        <input type="number" name="unit_price1" value="0" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-box">
+                <h3>明細2</h3>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>項目2</label>
+                        <input type="text" name="item2">
+                    </div>
+                    <div class="form-group">
+                        <label>数量2</label>
+                        <input type="number" name="qty2" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>単価2</label>
+                        <input type="number" name="unit_price2" value="0" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-box">
+                <h3>明細3</h3>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>項目3</label>
+                        <input type="text" name="item3">
+                    </div>
+                    <div class="form-group">
+                        <label>数量3</label>
+                        <input type="number" name="qty3" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>単価3</label>
+                        <input type="number" name="unit_price3" value="0" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-box">
+                <h3>明細4</h3>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>項目4</label>
+                        <input type="text" name="item4">
+                    </div>
+                    <div class="form-group">
+                        <label>数量4</label>
+                        <input type="number" name="qty4" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>単価4</label>
+                        <input type="number" name="unit_price4" value="0" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-box">
+                <h3>明細5</h3>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>項目5</label>
+                        <input type="text" name="item5">
+                    </div>
+                    <div class="form-group">
+                        <label>数量5</label>
+                        <input type="number" name="qty5" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>単価5</label>
+                        <input type="number" name="unit_price5" value="0" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="submit-wrap">
+                <button type="submit">書類を生成する</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
